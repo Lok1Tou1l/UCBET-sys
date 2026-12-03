@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime, time, timezone
 
 from sqlalchemy.orm import Session
 
@@ -37,6 +38,15 @@ def record(session: Session, project_id: int, data: ProgressCreate, actor: Princ
         phase=data.phase,
         note=data.note,
         reported_by=actor.user_id,
+        **(
+            {
+                "reported_at": datetime.combine(
+                    data.reported_at, time.min, tzinfo=timezone.utc
+                )
+            }
+            if data.reported_at
+            else {}
+        ),
     )
     session.add(update)
     project.progress_percent = data.percent

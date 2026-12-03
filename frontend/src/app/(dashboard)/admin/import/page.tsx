@@ -100,7 +100,7 @@ function ImportContent() {
 
 export default function ImportPage() {
   return (
-    <RoleGuard roles={["sys_admin"]}>
+    <RoleGuard roles={["registrar", "sys_admin"]}>
       <ImportContent />
     </RoleGuard>
   );

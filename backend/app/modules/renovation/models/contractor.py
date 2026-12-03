@@ -4,7 +4,7 @@ from sqlalchemy import Enum, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db.base import TABLE_PREFIX, Base, TimestampMixin
-from .enums import ContractorStatus
+from .enums import OPEN_STATUSES, ContractorStatus
 
 if TYPE_CHECKING:
     from .project import ProjectAssignment
@@ -40,3 +40,14 @@ class Contractor(TimestampMixin, Base):
     assignments: Mapped[list["ProjectAssignment"]] = relationship(
         back_populates="contractor", passive_deletes="all"
     )
+
+    @property
+    def project_count(self) -> int:
+        return len(self.assignments)
+
+    @property
+    def active_project_count(self) -> int:
+        return sum(
+            assignment.ended_at is None and assignment.project.status in OPEN_STATUSES
+            for assignment in self.assignments
+        )

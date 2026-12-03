@@ -4,12 +4,13 @@ import { useI18n } from '@/i18n';
 import { Button, ConfirmDialog, DocumentPreview, EmptyState, FileDropzone, FileTypeIcon, IconButton, Modal, ProgressBar, SelectField, Skeleton, canPreview, useToast, formatBytes } from '@/components/ui';
 import { renovationService } from '@/services/renovation.service';
 import { getErrorMessage } from '@/services/http';
-import { downloadUrl } from '@/lib/utils';
+import { downloadBlob, downloadUrl } from '@/lib/utils';
 import { Can } from '@/auth/RequirePermission';
+import { USE_MOCK } from '@/services/http';
 import { CategoryBadge } from './Badges';
 import { DOCUMENT_CATEGORIES, type DocumentCategory, type ProjectDocument } from '../types';
 
-export const DOC_RULES = { accept: ['.pdf', '.png', '.jpg', '.jpeg', '.doc', '.docx', '.xls', '.xlsx', '.dwg'], maxSizeMB: 10 };
+export const DOC_RULES = { accept: ['.pdf', '.png', '.jpg', '.jpeg', '.docx', '.xlsx'], maxSizeMB: 10 };
 
 export function UploadDialog({ open, projectId, onClose, onDone }: { open: boolean; projectId: string; onClose: () => void; onDone: () => void }) {
   const { t } = useI18n();
@@ -74,19 +75,39 @@ export function DocumentsList({ docs, loading, onChanged, showProject }: { docs:
             </div>
             <CategoryBadge category={d.category} />
             <div className="flex items-center gap-1">
-              {canPreview(d.mimeType, d.name) && <IconButton label={t('action.preview')} onClick={() => setPreview(d)}><Eye className="h-4 w-4" /></IconButton>}
-              <IconButton label={t('action.download')} onClick={() => downloadUrl(d.url, d.name)}><Download className="h-4 w-4" /></IconButton>
+              {canPreview(d.mimeType, d.name) && <IconButton label={t('action.preview')} onClick={async () => {
+                if (USE_MOCK && d.url) return setPreview(d);
+                try {
+                  const blob = await renovationService.downloadDocument(d.projectId, d.id, true);
+                  const url = URL.createObjectURL(blob);
+                  setPreview({ ...d, url });
+                } catch (error) {
+                  toast.error(getErrorMessage(error));
+                }
+              }}><Eye className="h-4 w-4" /></IconButton>}
+              <IconButton label={t('action.download')} onClick={async () => {
+                if (USE_MOCK && d.url) return downloadUrl(d.url, d.name);
+                try {
+                  const blob = await renovationService.downloadDocument(d.projectId, d.id);
+                  downloadBlob(blob, d.name);
+                } catch (error) {
+                  toast.error(getErrorMessage(error));
+                }
+              }}><Download className="h-4 w-4" /></IconButton>
               <Can permission="renovation.manage"><IconButton label={t('action.delete')} className="hover:text-rose-600" onClick={() => setDel(d)}><Trash2 className="h-4 w-4" /></IconButton></Can>
             </div>
           </li>
         ))}
       </ul>
-      <DocumentPreview doc={preview} onClose={() => setPreview(null)} />
+      <DocumentPreview doc={preview} onClose={() => {
+        if (preview?.url?.startsWith('blob:')) URL.revokeObjectURL(preview.url);
+        setPreview(null);
+      }} />
       <ConfirmDialog open={!!del} onClose={() => setDel(null)} tone="danger" loading={deleting} title={t('ren.docs.deleteTitle', { name: del?.name ?? '' })} message={t('ren.docs.deleteMsg')} confirmLabel={t('action.delete')}
         onConfirm={async () => {
           if (!del) return;
           setDeleting(true);
-          try { await renovationService.deleteDocument(del.id); toast.success(t('ren.docs.deleted')); setDel(null); onChanged(); } catch (e) { toast.error(getErrorMessage(e)); } finally { setDeleting(false); }
+          try { await renovationService.deleteDocument(del.projectId, del.id); toast.success(t('ren.docs.deleted')); setDel(null); onChanged(); } catch (e) { toast.error(getErrorMessage(e)); } finally { setDeleting(false); }
         }} />
     </>
   );

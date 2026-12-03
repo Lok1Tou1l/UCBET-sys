@@ -9,6 +9,8 @@ from ....schemas.dashboard import (
     ActivityRead,
     ContractorStatsRow,
     DashboardSummary,
+    FrontendDashboard,
+    FrontendDashboardFilters,
     ProgressOverviewRow,
 )
 from ....services import dashboard as service
@@ -19,6 +21,21 @@ router = APIRouter(
     tags=["dashboard"],
     dependencies=[Depends(require(Permission.DASHBOARD_READ))],
 )
+filters_router = APIRouter(tags=["dashboard"])
+
+
+@router.get("", response_model=FrontendDashboard, summary="Frontend renovation dashboard")
+def frontend_dashboard(session: DbSession) -> FrontendDashboard:
+    return service.frontend_dashboard(session)
+
+
+@filters_router.get(
+    "/filters",
+    response_model=FrontendDashboardFilters,
+    dependencies=[Depends(require(Permission.PROJECTS_READ))],
+)
+def frontend_filters(session: DbSession) -> FrontendDashboardFilters:
+    return service.frontend_filters(session)
 
 
 @router.get("/summary", response_model=DashboardSummary, summary="Project and contractor totals")

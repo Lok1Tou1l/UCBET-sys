@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Globe, Mail, MapPin, Pencil, Phone } from 'lucide-react';
+import { Mail, MapPin, Pencil, Phone } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useAsync } from '@/hooks/useAsync';
 import { renovationService } from '@/services/renovation.service';
@@ -48,7 +48,6 @@ export default function ContractorProfile() {
                 <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-slate-400" /><a className="ltr-text hover:text-brand-600" href={`mailto:${c.email}`}>{c.email}</a></li>
                 <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-slate-400" /><span className="ltr-text">{c.phone}</span></li>
                 <li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-slate-400" />{c.address}{c.city && `, ${c.city}`}</li>
-                {c.website && <li className="flex items-center gap-2"><Globe className="h-4 w-4 text-slate-400" /><span className="ltr-text">{c.website}</span></li>}
               </ul>
               <Can permission="renovation.manage">
                 <SelectField label={t('common.status')} value={c.status} disabled={busy} onChange={(e) => changeStatus(e.target.value as ContractorStatus)} options={CONTRACTOR_STATUSES.map((s) => ({ value: s, label: t(`ren.cstatus.${s}`) }))} hint={t('ren.ctr.statusHint')} />
@@ -60,7 +59,6 @@ export default function ContractorProfile() {
             <CardBody>
               <DescriptionList columns={1} items={[
                 { label: t('ren.ctr.registration'), value: c.registrationNumber ? <span className="ltr-text font-mono">{c.registrationNumber}</span> : t('common.notProvided') },
-                { label: t('ren.ctr.founded'), value: c.foundedYear ?? t('common.notProvided') },
                 { label: t('ren.ctr.assignedProjects'), value: c.projectCount },
                 { label: t('ren.ctr.activeProjects'), value: c.activeProjectCount },
                 { label: t('ren.ctr.description'), value: c.description || t('common.notProvided') },

@@ -32,6 +32,19 @@ class AssignmentRead(ORMModel):
     is_active: bool
 
 
+class AssignmentFeedRead(BaseModel):
+    id: int
+    project_id: int
+    project_title: str
+    contractor_id: int
+    contractor_name: str
+    note: str | None
+    assigned_at: datetime
+    assigned_by: str
+    ended_at: datetime | None
+    is_active: bool
+
+
 class ContractorAssignmentRead(ORMModel):
     id: int
     project: ProjectBrief

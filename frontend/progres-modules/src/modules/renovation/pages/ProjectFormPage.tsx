@@ -9,7 +9,7 @@ import { validate, hasErrors, required, minLen, maxLen, dateOnOrAfter } from '@/
 import { Button, Card, CardBody, CardHeader, ErrorState, PageHeader, PageSkeleton, SelectField, TextAreaField, TextField, useToast } from '@/components/ui';
 import { PROJECT_STATUSES, type ProjectStatus } from '../types';
 
-const empty = { title: '', description: '', location: '', startDate: '', expectedEndDate: '', contractorId: '', status: 'planned' as ProjectStatus, notes: '' };
+const empty = { title: '', description: '', location: '', startDate: '', expectedEndDate: '', contractorId: '', status: 'planned' as ProjectStatus };
 
 export default function ProjectFormPage() {
   const { id } = useParams();
@@ -23,14 +23,14 @@ export default function ProjectFormPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    if (project) setV({ title: project.title, description: project.description ?? '', location: project.location, startDate: project.startDate.slice(0, 10), expectedEndDate: project.expectedEndDate.slice(0, 10), contractorId: project.contractorId ?? '', status: project.status, notes: project.notes ?? '' });
+    if (project) setV({ title: project.title, description: project.description ?? '', location: project.location, startDate: project.startDate.slice(0, 10), expectedEndDate: project.expectedEndDate.slice(0, 10), contractorId: project.contractorId ?? '', status: project.status });
   }, [project]);
   if (editing && error && !project) return <ErrorState error={error} onRetry={reload} />;
   if (editing && (loading || !project)) return <PageSkeleton />;
   const set = (k: keyof typeof empty, val: string) => { setV((s) => ({ ...s, [k]: val })); setErrors((e) => ({ ...e, [k]: '' })); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validate(v, { title: [required(), minLen(5), maxLen(140)], location: [required(), maxLen(120)], startDate: [required()], expectedEndDate: [required(), dateOnOrAfter('startDate')], description: [maxLen(1000)], notes: [maxLen(1000)] }, t);
+    const errs = validate(v, { title: [required(), minLen(5), maxLen(140)], location: [required(), maxLen(120)], startDate: [required()], expectedEndDate: [required(), dateOnOrAfter('startDate')], description: [maxLen(1000)] }, t);
     setErrors(errs);
     if (hasErrors(errs)) return toast.error(t('validation.formErrors'));
     setSaving(true);
@@ -58,7 +58,6 @@ export default function ProjectFormPage() {
             <TextField wrapperClassName="sm:col-span-2" label={t('ren.form.title')} required value={v.title} onChange={(e) => set('title', e.target.value)} error={errors.title} maxLength={140} />
             <TextField wrapperClassName="sm:col-span-2" label={t('ren.form.location')} required placeholder={t('ren.form.locationPlaceholder')} value={v.location} onChange={(e) => set('location', e.target.value)} error={errors.location} />
             <TextAreaField wrapperClassName="sm:col-span-2" label={t('ren.form.description')} rows={4} value={v.description} onChange={(e) => set('description', e.target.value)} error={errors.description} maxLength={1000} />
-            <TextAreaField wrapperClassName="sm:col-span-2" label={t('ren.form.notes')} hint={t('ren.form.notesHint')} rows={3} value={v.notes} onChange={(e) => set('notes', e.target.value)} error={errors.notes} maxLength={1000} />
           </CardBody>
         </Card>
         <div className="space-y-6">

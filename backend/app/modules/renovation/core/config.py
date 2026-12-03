@@ -13,7 +13,7 @@ DEV_SECRET_KEY = "dev-only-insecure-secret-change-me-0123456789"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="M4_",
-        env_file=MODULE_ROOT / ".env",
+        env_file=MODULE_ROOT.parents[1] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )

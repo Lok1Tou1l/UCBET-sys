@@ -22,6 +22,8 @@ def client():
         s.add(User(id=1, email="s@x.dz", login_id="1", password_hash=hash_password("x"), role="student"))
         s.add(User(id=2, email="t@x.dz", login_id="2", password_hash=hash_password("x"), role="teacher"))
         s.add(User(id=3, email="o@x.dz", login_id="3", password_hash=hash_password("x"), role="teacher", is_active=False))
+        s.add(User(id=4, email="a@x.dz", login_id="4", password_hash=hash_password("x"), role="admin"))
+        s.add(User(id=5, email="d@x.dz", login_id="5", password_hash=hash_password("x"), role="dean"))
         s.commit()
 
     app = FastAPI()
@@ -32,6 +34,14 @@ def client():
 
     @app.get("/teachers")
     def teachers(u: User = Depends(require_roles("teacher"))):
+        return {"id": u.id}
+
+    @app.get("/admins")
+    def admins(u: User = Depends(require_roles("sys_admin"))):
+        return {"id": u.id}
+
+    @app.get("/heads")
+    def heads(u: User = Depends(require_roles("dept_head"))):
         return {"id": u.id}
 
     def override_db():
@@ -64,6 +74,18 @@ def test_wrong_role_403(client):
 
 def test_right_role_200(client):
     assert client.get("/teachers", headers=auth(2, "teacher")).status_code == 200
+
+
+def test_legacy_admin_role_matches_system_administrator(client):
+    assert client.get("/admins", headers=auth(4, "admin")).status_code == 200
+
+
+def test_dean_role_is_folded_into_department_head_for_demo(client):
+    assert client.get("/heads", headers=auth(5, "dean")).status_code == 200
+
+
+def test_system_administrator_alias_satisfies_canonical_guard(client):
+    assert client.get("/admins", headers=auth(4, "system administrator")).status_code == 200
 
 
 def test_inactive_user_401(client):

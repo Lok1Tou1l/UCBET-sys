@@ -49,7 +49,6 @@ def get_detail(session: Session, contractor_id: int) -> ContractorDetail:
     contractor = get_or_404(session, contractor_id)
     return ContractorDetail(
         **ContractorRead.model_validate(contractor).model_dump(),
-        active_project_count=len(repo.open_projects_assigned(session, contractor_id)),
         total_assignment_count=repo.count_assignments(session, contractor_id),
     )
 

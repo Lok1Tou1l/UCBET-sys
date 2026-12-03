@@ -21,9 +21,7 @@ export interface Contractor {
   address: string;
   city: string;
   activity: string;
-  registrationNumber?: string;
-  foundedYear?: number;
-  website?: string;
+  registrationNumber: string;
   description?: string;
   status: ContractorStatus;
   projectCount: number;
@@ -62,7 +60,7 @@ export interface StatusChange {
 export interface Assignment {
   id: string;
   projectId: string;
-  projectTitle: string;
+  projectTitle?: string;
   contractorId: string;
   contractorName: string;
   assignedAt: string;
@@ -73,7 +71,6 @@ export interface Assignment {
 }
 
 export interface ProjectDetail extends ProjectListItem {
-  notes?: string;
   contractor: Contractor | null;
   currentAssignment: Assignment | null;
   statusHistory: StatusChange[];
@@ -102,14 +99,14 @@ export interface ProgressUpdate {
 export interface ProjectDocument {
   id: string;
   projectId: string;
-  projectTitle: string;
+  projectTitle?: string;
   name: string;
   category: DocumentCategory;
   mimeType: string;
   size: number;
   uploadedAt: string;
   uploadedBy: string;
-  url: string;
+  url?: string;
 }
 
 export interface RenovationDashboard {
@@ -136,7 +133,6 @@ export interface ProjectPayload {
   expectedEndDate: string;
   contractorId?: string | null;
   status: ProjectStatus;
-  notes?: string;
 }
 export interface ContractorPayload {
   companyName: string;
@@ -146,16 +142,13 @@ export interface ContractorPayload {
   address: string;
   city?: string;
   activity: string;
-  registrationNumber?: string;
-  foundedYear?: number | null;
-  website?: string;
+  registrationNumber: string;
   description?: string;
   status: ContractorStatus;
 }
 export interface ProgressPayload {
   progress: number;
   phase: ProjectPhase;
-  status?: ProjectStatus;
   updateDate: string;
   note: string;
 }

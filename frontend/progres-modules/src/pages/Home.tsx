@@ -7,7 +7,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { admissionsService } from '@/services/admissions.service';
 import { recordsService } from '@/services/records.service';
 import { renovationService } from '@/services/renovation.service';
-import { Card, CardHeader, ChartCard, ChartTooltip, DataTable, DonutChart, EmptyState, ProgressBar, StatCard, chartAxis, chartGrid, type Column } from '@/components/ui';
+import { Card, CardHeader, ChartCard, ChartTooltip, DataTable, DonutChart, EmptyState, ErrorState, ProgressBar, StatCard, chartAxis, chartGrid, type Column } from '@/components/ui';
 import { ApplicationStatusBadge, StudentCell } from '@/modules/admissions/components/Badges';
 import { ProjectStatusBadge } from '@/modules/renovation/components/Badges';
 import { ProjectCell } from '@/modules/renovation/components/ProjectCell';
@@ -51,11 +51,18 @@ export default function Home() {
       </div>
       {!canAdm && !canRec && !canRen && <EmptyState title={t('home.noAccess')} />}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {canAdm && <StatCard icon={ClipboardList} tone="blue" label={t('home.apps')} value={adm.data ? formatNumber(adm.data.totals.total) : ''} loading={!adm.data} to="/admissions" />}
-        {canRec && <StatCard icon={GraduationCap} tone="green" label={t('home.students')} value={rec.data ? formatNumber(rec.data.totals.students) : ''} loading={!rec.data} to="/records" />}
-        {canRen && <StatCard icon={HardHat} tone="orange" label={t('home.projects')} value={ren.data ? formatNumber(ren.data.totals.projects) : ''} loading={!ren.data} to="/renovation/projects" />}
-        {canRen && <StatCard icon={Building2} tone="purple" label={t('home.contractors')} value={ren.data ? formatNumber(ren.data.totals.contractors) : ''} loading={!ren.data} to="/renovation/contractors" />}
+        {canAdm && <StatCard icon={ClipboardList} tone="blue" label={t('home.apps')} value={adm.data ? formatNumber(adm.data.totals.total) : ''} loading={!adm.data && !adm.error} to="/admissions" />}
+        {canRec && <StatCard icon={GraduationCap} tone="green" label={t('home.students')} value={rec.data ? formatNumber(rec.data.totals.students) : ''} loading={!rec.data && !rec.error} to="/records" />}
+        {canRen && <StatCard icon={HardHat} tone="orange" label={t('home.projects')} value={ren.data ? formatNumber(ren.data.totals.projects) : ''} loading={!ren.data && !ren.error} to="/renovation/projects" />}
+        {canRen && <StatCard icon={Building2} tone="purple" label={t('home.contractors')} value={ren.data ? formatNumber(ren.data.totals.contractors) : ''} loading={!ren.data && !ren.error} to="/renovation/contractors" />}
       </div>
+      {(adm.error || rec.error || ren.error) ? (
+        <div className="mt-4 grid gap-4 xl:grid-cols-3">
+          {canAdm && adm.error ? <ErrorState compact error={adm.error} onRetry={adm.reload} /> : null}
+          {canRec && rec.error ? <ErrorState compact error={rec.error} onRetry={rec.reload} /> : null}
+          {canRen && ren.error ? <ErrorState compact error={ren.error} onRetry={ren.reload} /> : null}
+        </div>
+      ) : null}
       {canAdm && (
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
           <ChartCard className="xl:col-span-2" title={t('home.trend')} subtitle={t('home.trendSub')} icon={ClipboardList}>

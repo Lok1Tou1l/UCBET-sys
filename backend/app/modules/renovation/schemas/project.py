@@ -66,6 +66,8 @@ class ProjectRead(ORMModel):
     actual_end_date: date | None
     progress_percent: int
     current_phase: str | None
+    allowed_statuses: list[ProjectStatus]
+    last_progress_at: datetime | None
     is_overdue: bool
     current_contractor: ContractorBrief | None
     created_by: str

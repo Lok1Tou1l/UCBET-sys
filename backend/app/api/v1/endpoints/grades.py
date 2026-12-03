@@ -1,18 +1,17 @@
 from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
+
+from app.api.deps import require_roles
+from app.core.roles import normalize_role
 from app.db.db import get_db
 from app.models.models import Assessment, Grade
+from app.models.user import User
 from app.services import grade_service as svc
 
 router = APIRouter(tags=["grades"])
-
-
-# --- TMPR: HMD auth dependency (role + scope checks)
-def get_current_user() -> int:
-    return 1
-# ------------------------------------------------------------------------------
 
 
 class AssessmentIn(BaseModel):
@@ -63,6 +62,13 @@ def _get_grade(db: Session, grade_id: int) -> Grade:
     return grade
 
 
+def _get_grade_for_user(db: Session, grade_id: int, user: User) -> Grade:
+    grade = _get_grade(db, grade_id)
+    if normalize_role(user.role) == "teacher" and grade.created_by != user.id:
+        raise HTTPException(404, "Grade not found")
+    return grade
+
+
 def _run(db: Session, fn, *args, **kwargs):
     """Run a service call, commit once, turn rule violations into HTTP 400."""
     try:
@@ -75,9 +81,11 @@ def _run(db: Session, fn, *args, **kwargs):
 
 
 @router.post("/assessments", response_model=AssessmentOut, status_code=201)
-def create_assessment(body: AssessmentIn, db: Session = Depends(get_db),
-                      user_id: int = Depends(get_current_user)):
-    # TODO: teacher / dept head only
+def create_assessment(
+    body: AssessmentIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("dept_head", "sys_admin")),
+):
     a = Assessment(**body.model_dump())
     db.add(a)
     db.commit()
@@ -86,54 +94,72 @@ def create_assessment(body: AssessmentIn, db: Session = Depends(get_db),
 
 
 @router.post("/grades", response_model=GradeOut, status_code=201)
-def create_grade(body: GradeIn, db: Session = Depends(get_db),
-                 user_id: int = Depends(get_current_user)):
-    # TODO: teacher only, and only for assigned classes
+def create_grade(
+    body: GradeIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("teacher")),
+):
     return _run(db, svc.create_grade, body.assessment_id, body.student_id,
-                body.value, body.absence_code, user_id)
+                body.value, body.absence_code, user.id)
 
 
 @router.put("/grades/{grade_id}", response_model=GradeOut)
-def edit_grade(grade_id: int, body: GradeEdit, db: Session = Depends(get_db),
-               user_id: int = Depends(get_current_user)):
-    grade = _get_grade(db, grade_id)
+def edit_grade(
+    grade_id: int,
+    body: GradeEdit,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("teacher")),
+):
+    grade = _get_grade_for_user(db, grade_id, user)
     return _run(db, svc.edit_grade, grade, body.value, body.absence_code,
-                user_id, body.reason)
+                user.id, body.reason)
 
 
 @router.post("/grades/{grade_id}/submit", response_model=GradeOut)
-def submit_grade(grade_id: int, db: Session = Depends(get_db),
-                 user_id: int = Depends(get_current_user)):
-    # TODO: teacher only
-    return _run(db, svc.change_status, _get_grade(db, grade_id), "submitted", user_id)
+def submit_grade(
+    grade_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("teacher")),
+):
+    grade = _get_grade_for_user(db, grade_id, user)
+    return _run(db, svc.change_status, grade, "submitted", user.id)
 
 
 @router.post("/grades/{grade_id}/validate", response_model=GradeOut)
-def validate_grade(grade_id: int, db: Session = Depends(get_db),
-                   user_id: int = Depends(get_current_user)):
-    # TODO: department head only
-    return _run(db, svc.change_status, _get_grade(db, grade_id), "validated", user_id)
+def validate_grade(
+    grade_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("dept_head")),
+):
+    return _run(db, svc.change_status, _get_grade(db, grade_id), "validated", user.id)
 
 
 @router.post("/grades/{grade_id}/publish", response_model=GradeOut)
-def publish_grade(grade_id: int, db: Session = Depends(get_db),
-                  user_id: int = Depends(get_current_user)):
-    # TODO: department head only
-    return _run(db, svc.change_status, _get_grade(db, grade_id), "published", user_id)
+def publish_grade(
+    grade_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("dept_head")),
+):
+    return _run(db, svc.change_status, _get_grade(db, grade_id), "published", user.id)
 
 
 @router.post("/grades/{grade_id}/reject", response_model=GradeOut)
-def reject_grade(grade_id: int, body: Reason, db: Session = Depends(get_db),
-                 user_id: int = Depends(get_current_user)):
-    # TODO: department head only
-    return _run(db, svc.change_status, _get_grade(db, grade_id), "draft", user_id, body.reason)
+def reject_grade(
+    grade_id: int,
+    body: Reason,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("dept_head")),
+):
+    return _run(db, svc.change_status, _get_grade(db, grade_id), "draft", user.id, body.reason)
 
 
 @router.get("/grades", response_model=list[GradeOut])
 def list_grades(assessment_id: int | None = None, student_id: int | None = None,
                 status: str | None = None, db: Session = Depends(get_db),
-                user_id: int = Depends(get_current_user)):
+                user: User = Depends(require_roles("teacher", "registrar", "dept_head"))):
     q = db.query(Grade)
+    if normalize_role(user.role) == "teacher":
+        q = q.filter(Grade.created_by == user.id)
     if assessment_id is not None:
         q = q.filter(Grade.assessment_id == assessment_id)
     if student_id is not None:
@@ -144,6 +170,9 @@ def list_grades(assessment_id: int | None = None, student_id: int | None = None,
 
 
 @router.get("/grades/{grade_id}", response_model=GradeOut)
-def get_grade(grade_id: int, db: Session = Depends(get_db),
-              user_id: int = Depends(get_current_user)):
-    return _get_grade(db, grade_id)
+def get_grade(
+    grade_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("teacher", "registrar", "dept_head")),
+):
+    return _get_grade_for_user(db, grade_id, user)

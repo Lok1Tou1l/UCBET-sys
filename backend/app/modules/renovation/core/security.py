@@ -9,6 +9,8 @@ from typing import Any
 
 import jwt
 
+from app.core.roles import normalize_role
+
 from .config import Settings
 from .errors import AuthenticationError
 
@@ -70,7 +72,7 @@ class RolePermissionMap:
     def permissions_for(self, roles: Iterable[str]) -> frozenset[str]:
         granted: set[str] = set()
         for role in roles:
-            granted |= self._mapping.get(role, frozenset())
+            granted |= self._mapping.get(normalize_role(role), frozenset())
         return frozenset(granted)
 
 
@@ -91,7 +93,7 @@ def create_access_token(
     expires_in = expires_in or timedelta(minutes=settings.auth_dev_token_ttl_minutes)
     claims: dict[str, Any] = {
         settings.auth_user_id_claim: user_id,
-        settings.auth_roles_claim: sorted(set(roles)),
+        settings.auth_roles_claim: sorted({normalize_role(role) for role in roles}),
         "iat": now,
         "exp": now + expires_in,
     }
@@ -136,7 +138,7 @@ def principal_from_claims(
     user_id = claims.get(settings.auth_user_id_claim)
     if user_id is None or str(user_id).strip() == "":
         raise AuthenticationError("Token is missing the user identifier claim")
-    roles = _parse_roles(claims.get(settings.auth_roles_claim))
+    roles = frozenset(normalize_role(role) for role in _parse_roles(claims.get(settings.auth_roles_claim)))
     return Principal(
         user_id=str(user_id),
         roles=roles,

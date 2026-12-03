@@ -2,15 +2,63 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
+from sqlalchemy import or_, select
 
 from ....core.security import Permission, Principal
-from ....models import DocumentCategory
-from ....schemas.common import blank_to_none
-from ....schemas.document import DocumentRead
+from ....models import DocumentCategory, ProjectDocument, RenovationProject
+from ....schemas.common import Page, blank_to_none
+from ....schemas.document import DocumentFeedRead, DocumentRead
 from ....services import documents as service
-from ...deps import DbSession, Storage, require
+from ....utils.pagination import like_pattern, paginate
+from ...deps import DbSession, Pagination, Storage, require
 
 router = APIRouter(prefix="/projects/{project_id}/documents", tags=["documents"])
+feed_router = APIRouter(prefix="/documents", tags=["documents"])
+
+
+@feed_router.get("", response_model=Page[DocumentFeedRead], summary="Search project documents")
+def list_all_documents(
+    session: DbSession,
+    page: Pagination,
+    _: Annotated[Principal, Depends(require(Permission.DOCUMENTS_READ))],
+    project_id: Annotated[int | None, Query(gt=0)] = None,
+    category: DocumentCategory | None = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> Page[DocumentFeedRead]:
+    stmt = (
+        select(ProjectDocument)
+        .join(ProjectDocument.project)
+        .where(ProjectDocument.deleted_at.is_(None))
+    )
+    if project_id is not None:
+        stmt = stmt.where(ProjectDocument.project_id == project_id)
+    if category is not None:
+        stmt = stmt.where(ProjectDocument.category == category)
+    if q:
+        pattern = like_pattern(q)
+        stmt = stmt.where(
+            or_(
+                ProjectDocument.original_filename.ilike(pattern, escape="\\"),
+                RenovationProject.title.ilike(pattern, escape="\\"),
+            )
+        )
+    stmt = stmt.order_by(ProjectDocument.uploaded_at.desc(), ProjectDocument.id.desc())
+    items, total = paginate(session, stmt, page)
+    result = [
+        DocumentFeedRead(
+            id=item.id,
+            project_id=item.project_id,
+            project_title=item.project.title,
+            original_filename=item.original_filename,
+            content_type=item.content_type,
+            size_bytes=item.size_bytes,
+            category=item.category,
+            uploaded_by=item.uploaded_by,
+            uploaded_at=item.uploaded_at,
+        )
+        for item in items
+    ]
+    return Page(items=result, total=total, page=page.page, page_size=page.page_size)
 
 
 @router.get("", response_model=list[DocumentRead])

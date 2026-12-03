@@ -18,7 +18,7 @@ from ..db.base import TABLE_PREFIX, Base, TimestampMixin
 from ..db.types import UTCDateTime
 from ..utils.time import today, utcnow
 from .contractor import Contractor
-from .enums import TERMINAL_STATUSES, ProjectStatus
+from .enums import ALLOWED_STATUS_TRANSITIONS, TERMINAL_STATUSES, ProjectStatus
 
 if TYPE_CHECKING:
     from .document import ProjectDocument
@@ -103,6 +103,14 @@ class RenovationProject(TimestampMixin, Base):
             and self.status not in TERMINAL_STATUSES
             and self.planned_end_date < today()
         )
+
+    @property
+    def allowed_statuses(self) -> list[ProjectStatus]:
+        return sorted(ALLOWED_STATUS_TRANSITIONS[self.status], key=lambda status: status.value)
+
+    @property
+    def last_progress_at(self) -> datetime | None:
+        return max((update.reported_at for update in self.progress_updates), default=None)
 
 
 class ProjectAssignment(Base):

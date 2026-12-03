@@ -11,7 +11,7 @@ import '@/mocks/handlers';
  * Swapping to the real backend therefore requires NO change in any service or page.
  */
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || '/api';
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
 
 export const http = axios.create({
   baseURL: API_BASE_URL,

@@ -74,7 +74,6 @@ export default function ProjectDetailPage() {
                   { label: t('ren.detail.duration'), value: t('ren.detail.durationDays', { n: formatNumber(duration) }) },
                   { label: t('common.updatedAt'), value: formatDateTime(project.updatedAt) },
                   { label: t('ren.form.description'), value: project.description || t('common.notProvided'), full: true },
-                  ...(project.notes ? [{ label: t('ren.form.notes'), value: project.notes, full: true }] : []),
                 ]} />
               </CardBody>
             </Card>

@@ -4,7 +4,7 @@ import { Button, Modal, SelectField, TextAreaField, TextField, ProgressBar, useT
 import { renovationService } from '@/services/renovation.service';
 import { getErrorMessage, ApiError } from '@/services/http';
 import { validate, hasErrors, required, minLen, maxLen, numberBetween, dateNotInFuture } from '@/lib/validation';
-import { PROJECT_PHASES, type ProjectDetail, type ProjectListItem, type ProjectStatus } from '../types';
+import { PROJECT_PHASES, type ProjectDetail, type ProjectListItem } from '../types';
 
 type P = Pick<ProjectListItem, 'id' | 'title' | 'progress' | 'phase' | 'status'>;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -24,9 +24,11 @@ export function ProgressFormDialog({ open, project, onClose, onDone }: { open: b
     const errs = validate(v, { progress: [required(), numberBetween(0, 100)], phase: [required()], updateDate: [required(), dateNotInFuture()], note: [required(), minLen(5), maxLen(1000)] }, t);
     setErrors(errs);
     if (hasErrors(errs)) return;
+    const phase = PROJECT_PHASES.find((value) => value === v.phase);
+    if (!phase) return toast.error(t('validation.formErrors'));
     setSaving(true);
     try {
-      await renovationService.addProgress(project.id, { progress: Number(v.progress), phase: v.phase as any, status: project.status as ProjectStatus, updateDate: v.updateDate, note: v.note.trim() });
+      await renovationService.addProgress(project.id, { progress: Number(v.progress), phase, updateDate: v.updateDate, note: v.note.trim() });
       toast.success(t('ren.progress.saved'));
       onDone();
       onClose();

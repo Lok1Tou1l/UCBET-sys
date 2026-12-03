@@ -55,8 +55,6 @@ const contractors: Contractor[] = CONTRACTOR_SEED.map(([companyName, contactPers
   city,
   activity,
   registrationNumber: `RC-${rng.int(10, 99)}/B-${rng.int(1000000, 9999999)}`,
-  foundedYear: rng.int(1998, 2018),
-  website: `www.${email.split('@')[1]}`,
   description: `Entreprise spécialisée en ${activity.toLowerCase()} intervenant sur des chantiers publics et universitaires.`,
   status: i === 7 ? 'inactive' : i === 9 ? 'suspended' : 'active',
   projectCount: 0,
@@ -67,7 +65,6 @@ const contractors: Contractor[] = CONTRACTOR_SEED.map(([companyName, contactPers
 
 // ---- projects ---------------------------------------------------------------------------------------
 interface ProjectRec extends ProjectListItem {
-  notes?: string;
   statusHistory: StatusChange[];
 }
 const PROJECT_SEED: [string, string, string, ProjectStatus, number, ProjectPhase, number, number, string | null][] = [
@@ -110,7 +107,7 @@ PROJECT_SEED.forEach(([title, description, location, status, progress, phase, st
     id, reference: `REN-2026-${String(i + 1).padStart(3, '0')}`, title, description, location, startDate, expectedEndDate, status, progress, phase,
     contractorId: c?.id ?? null, contractorName: c?.companyName ?? null,
     createdAt: daysAgo(Math.max(2, -startOff + 25)), updatedAt: history[history.length - 1].at, lastProgressAt: null,
-    notes: i % 3 === 0 ? 'Coordination avec le service de maintenance pour limiter les nuisances pendant les cours.' : undefined, statusHistory: history,
+    statusHistory: history,
   };
   projects.push(rec);
 
@@ -173,10 +170,9 @@ function refreshContractorCounts() {
 }
 refreshContractorCounts();
 
-const listItem = ({ notes, statusHistory, ...rest }: ProjectRec): ProjectListItem => rest;
+const listItem = ({ statusHistory, ...rest }: ProjectRec): ProjectListItem => rest;
 const detail = (p: ProjectRec): ProjectDetail => ({
   ...listItem(p),
-  notes: p.notes,
   contractor: p.contractorId ? { ...findContractor(p.contractorId) } : null,
   currentAssignment: assignments.find((a) => a.projectId === p.id && a.current) ?? null,
   statusHistory: [...p.statusHistory].sort((a, b) => b.at.localeCompare(a.at)),
@@ -273,7 +269,7 @@ mock.post('/renovation/projects', ({ body }) => {
   const id = `PRJ-${String(projects.length + 1).padStart(3, '0')}`;
   const p: ProjectRec = {
     id, reference: `REN-2026-${String(projects.length + 1).padStart(3, '0')}`, title: body.title.trim(), description: body.description?.trim() || undefined, location: body.location.trim(), startDate: body.startDate, expectedEndDate: body.expectedEndDate,
-    status: 'planned', progress: 0, phase: 'preparation', contractorId: null, contractorName: null, createdAt: nowIso(), updatedAt: nowIso(), lastProgressAt: null, notes: body.notes?.trim() || undefined,
+    status: 'planned', progress: 0, phase: 'preparation', contractorId: null, contractorName: null, createdAt: nowIso(), updatedAt: nowIso(), lastProgressAt: null,
     statusHistory: [{ id: nextId('STS'), from: null, to: 'planned', by: ACTOR.name, at: nowIso(), comment: 'Création du projet' }],
   };
   projects.unshift(p);
@@ -291,7 +287,7 @@ mock.post('/renovation/projects', ({ body }) => {
 mock.put('/renovation/projects/:id', ({ params, body }) => {
   const p = findProject(params.id);
   validateProject(body);
-  Object.assign(p, { title: body.title.trim(), description: body.description?.trim() || undefined, location: body.location.trim(), startDate: body.startDate, expectedEndDate: body.expectedEndDate, notes: body.notes?.trim() || undefined, updatedAt: nowIso() });
+  Object.assign(p, { title: body.title.trim(), description: body.description?.trim() || undefined, location: body.location.trim(), startDate: body.startDate, expectedEndDate: body.expectedEndDate, updatedAt: nowIso() });
   progressUpdates.filter((u) => u.projectId === p.id).forEach((u) => (u.projectTitle = p.title));
   assignments.filter((a) => a.projectId === p.id).forEach((a) => (a.projectTitle = p.title));
   documents.filter((d) => d.projectId === p.id).forEach((d) => (d.projectTitle = p.title));
@@ -398,7 +394,8 @@ mock.get('/renovation/documents', ({ query }) =>
 // ---- contractors -------------------------------------------------------------------------------------
 function validateContractor(b: any, selfId?: string) {
   const errors: Record<string, string> = {};
-  for (const f of ['companyName', 'contactPerson', 'email', 'phone', 'address', 'activity']) if (!b[f]?.toString().trim()) errors[f] = 'required';
+  for (const f of ['companyName', 'contactPerson', 'email', 'phone', 'address', 'activity', 'registrationNumber']) if (!b[f]?.toString().trim()) errors[f] = 'required';
+  if (b.registrationNumber && b.registrationNumber.trim().length < 3) errors.registrationNumber = 'minLength';
   if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) errors.email = 'Adresse e-mail invalide';
   if (b.companyName && contractors.some((c) => c.id !== selfId && c.companyName.toLowerCase() === b.companyName.trim().toLowerCase())) errors.companyName = 'Une entreprise portant ce nom existe déjà.';
   if (!CONTRACTOR_STATUSES.includes(b.status)) errors.status = 'invalid';
@@ -418,7 +415,7 @@ mock.post('/renovation/contractors', ({ body }) => {
   validateContractor(body);
   const c: Contractor = {
     id: `CTR-${String(contractors.length + 1).padStart(3, '0')}`, companyName: body.companyName.trim(), contactPerson: body.contactPerson.trim(), email: body.email.trim(), phone: body.phone.trim(), address: body.address.trim(), city: body.city?.trim() ?? '', activity: body.activity.trim(),
-    registrationNumber: body.registrationNumber?.trim() || undefined, foundedYear: body.foundedYear ? Number(body.foundedYear) : undefined, website: body.website?.trim() || undefined, description: body.description?.trim() || undefined, status: body.status as ContractorStatus,
+    registrationNumber: body.registrationNumber.trim(), description: body.description?.trim() || undefined, status: body.status as ContractorStatus,
     projectCount: 0, activeProjectCount: 0, createdAt: nowIso(), updatedAt: nowIso(),
   };
   contractors.push(c);
@@ -427,7 +424,7 @@ mock.post('/renovation/contractors', ({ body }) => {
 mock.put('/renovation/contractors/:id', ({ params, body }) => {
   const c = findContractor(params.id);
   validateContractor(body, c.id);
-  Object.assign(c, { companyName: body.companyName.trim(), contactPerson: body.contactPerson.trim(), email: body.email.trim(), phone: body.phone.trim(), address: body.address.trim(), city: body.city?.trim() ?? '', activity: body.activity.trim(), registrationNumber: body.registrationNumber?.trim() || undefined, foundedYear: body.foundedYear ? Number(body.foundedYear) : undefined, website: body.website?.trim() || undefined, description: body.description?.trim() || undefined, status: body.status, updatedAt: nowIso() });
+  Object.assign(c, { companyName: body.companyName.trim(), contactPerson: body.contactPerson.trim(), email: body.email.trim(), phone: body.phone.trim(), address: body.address.trim(), city: body.city?.trim() ?? '', activity: body.activity.trim(), registrationNumber: body.registrationNumber.trim(), description: body.description?.trim() || undefined, status: body.status, updatedAt: nowIso() });
   projects.filter((p) => p.contractorId === c.id).forEach((p) => (p.contractorName = c.companyName));
   assignments.filter((a) => a.contractorId === c.id).forEach((a) => (a.contractorName = c.companyName));
   return { ...c };

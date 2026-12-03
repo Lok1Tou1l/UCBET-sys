@@ -15,6 +15,6 @@ export const adminApi = {
   importCsv: (file: File) => {
     const form = new FormData();
     form.append("file", file);
-    return request<ImportResult>("/admin/users/import", { method: "POST", form });
+    return request<ImportResult>("/users/import", { method: "POST", form });
   },
 };

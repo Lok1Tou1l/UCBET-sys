@@ -8,11 +8,10 @@ from app.models.user import User
 DEMO_PASSWORD = "Demo#12345"  # demo only, never use in production
 
 DEMO_USERS = [
-    ("admin01", "admin@demo.dz", "admin"),
+    ("admin01", "admin@demo.dz", "sys_admin"),
     ("registrar01", "registrar@demo.dz", "registrar"),
     ("teacher01", "teacher@demo.dz", "teacher"),
     ("depthead01", "depthead@demo.dz", "dept_head"),
-    ("renov01", "renovation@demo.dz", "renovation"),
     ("20240001", "student1@demo.dz", "student"),
     ("20240002", "student2@demo.dz", "student"),
 ]

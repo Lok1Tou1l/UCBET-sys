@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.roles import normalize_role
 from app.db.db import get_db
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse
@@ -21,4 +22,4 @@ def login(data: LoginRequest, request: Request, db: Session = Depends(get_db)):
 
 @router.get("/me")
 def me(user: User = Depends(get_current_user)):
-    return {"id": user.id, "login_id": user.login_id, "role": user.role}
+    return {"id": user.id, "login_id": user.login_id, "role": normalize_role(user.role)}

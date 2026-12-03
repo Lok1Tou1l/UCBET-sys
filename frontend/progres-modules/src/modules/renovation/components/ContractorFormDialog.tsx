@@ -3,10 +3,10 @@ import { useI18n } from '@/i18n';
 import { Button, Modal, SelectField, TextAreaField, TextField, useToast } from '@/components/ui';
 import { renovationService } from '@/services/renovation.service';
 import { ApiError, getErrorMessage } from '@/services/http';
-import { validate, hasErrors, required, email, phone, maxLen } from '@/lib/validation';
+import { validate, hasErrors, required, email, phone, maxLen, minLen } from '@/lib/validation';
 import { CONTRACTOR_STATUSES, type Contractor, type ContractorStatus } from '../types';
 
-const empty = { companyName: '', contactPerson: '', email: '', phone: '', address: '', city: '', activity: '', registrationNumber: '', foundedYear: '', website: '', description: '', status: 'active' as ContractorStatus };
+const empty = { companyName: '', contactPerson: '', email: '', phone: '', address: '', city: '', activity: '', registrationNumber: '', description: '', status: 'active' as ContractorStatus };
 
 export function ContractorFormDialog({ open, contractor, onClose, onSaved }: { open: boolean; contractor?: Contractor | null; onClose: () => void; onSaved: (c: Contractor) => void }) {
   const { t } = useI18n();
@@ -17,18 +17,16 @@ export function ContractorFormDialog({ open, contractor, onClose, onSaved }: { o
   useEffect(() => {
     if (!open) return;
     setErrors({});
-    setV(contractor ? { ...empty, ...contractor, foundedYear: contractor.foundedYear ? String(contractor.foundedYear) : '', registrationNumber: contractor.registrationNumber ?? '', website: contractor.website ?? '', description: contractor.description ?? '' } : empty);
+    setV(contractor ? { ...empty, ...contractor, description: contractor.description ?? '' } : empty);
   }, [open, contractor]);
   const set = (k: keyof typeof empty, val: string) => { setV((s) => ({ ...s, [k]: val })); setErrors((e) => ({ ...e, [k]: '' })); };
   const submit = async () => {
-    const errs = validate(v, { companyName: [required(), maxLen(120)], contactPerson: [required(), maxLen(80)], email: [required(), email()], phone: [required(), phone()], address: [required(), maxLen(200)], activity: [required(), maxLen(80)] }, t);
-    const y = Number(v.foundedYear);
-    if (v.foundedYear && (!Number.isInteger(y) || y < 1900 || y > new Date().getFullYear())) errs.foundedYear = t('validation.range', { min: 1900, max: new Date().getFullYear() });
+    const errs = validate(v, { companyName: [required(), maxLen(120)], contactPerson: [required(), maxLen(80)], email: [required(), email()], phone: [required(), phone()], address: [required(), maxLen(200)], activity: [required(), maxLen(80)], registrationNumber: [required(), minLen(3), maxLen(50)] }, t);
     setErrors(errs);
     if (hasErrors(errs)) return;
     setSaving(true);
     try {
-      const payload = { ...v, foundedYear: v.foundedYear ? y : null };
+      const payload = { ...v };
       const saved = contractor ? await renovationService.updateContractor(contractor.id, payload) : await renovationService.createContractor(payload);
       toast.success(contractor ? t('ren.ctr.updated') : t('ren.ctr.created'));
       onSaved(saved);
@@ -51,9 +49,7 @@ export function ContractorFormDialog({ open, contractor, onClose, onSaved }: { o
         <TextField label={t('common.phone')} required dir="ltr" value={v.phone} onChange={(e) => set('phone', e.target.value)} error={errors.phone} />
         <TextField label={t('common.address')} required value={v.address} onChange={(e) => set('address', e.target.value)} error={errors.address} />
         <TextField label={t('ren.ctr.city')} value={v.city} onChange={(e) => set('city', e.target.value)} />
-        <TextField label={t('ren.ctr.registration')} dir="ltr" value={v.registrationNumber} onChange={(e) => set('registrationNumber', e.target.value)} />
-        <TextField label={t('ren.ctr.founded')} type="number" value={v.foundedYear} onChange={(e) => set('foundedYear', e.target.value)} error={errors.foundedYear} />
-        <TextField label={t('ren.ctr.website')} dir="ltr" value={v.website} onChange={(e) => set('website', e.target.value)} />
+        <TextField label={t('ren.ctr.registration')} required dir="ltr" value={v.registrationNumber} onChange={(e) => set('registrationNumber', e.target.value)} error={errors.registrationNumber} />
         <SelectField label={t('common.status')} value={v.status} onChange={(e) => set('status', e.target.value)} options={CONTRACTOR_STATUSES.map((s) => ({ value: s, label: t(`ren.cstatus.${s}`) }))} hint={t('ren.ctr.statusHint')} />
         <TextAreaField wrapperClassName="sm:col-span-2" label={t('ren.ctr.description')} rows={3} value={v.description} onChange={(e) => set('description', e.target.value)} maxLength={500} />
       </div>

@@ -33,9 +33,11 @@ npm run preview
 | Variable | Default | Meaning |
 |---|---|---|
 | `VITE_USE_MOCK` | `true` | `true`: an in-browser mock server answers every axios call. `false`: requests go to the real backend. |
-| `VITE_API_BASE_URL` | `/api` | Backend base URL used when `VITE_USE_MOCK=false`. |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | Shared API base URL used when `VITE_USE_MOCK=false`. |
 
-**Switching from mock to real backend:** set `VITE_USE_MOCK=false` and `VITE_API_BASE_URL`. No page code changes: components only call `src/services/*.service.ts`, which perform normal axios requests.
+**Switching from mock to real backend:** set `VITE_USE_MOCK=false` and `VITE_API_BASE_URL`. The main FastAPI app serves both the core API and the Renovation API. The Vite app obtains a short-lived development token for the selected demo role; enable `M4_AUTH_DEV_LOGIN_ENABLED=true` only in a local development environment. The Next.js app uses the same API base and identity roles.
+
+Admissions uses protected development/test-only presentation APIs with in-memory synthetic applications, decisions, registrations, and sample certificates; its state resets when the API restarts. Student Records dashboard, results, search, student files, and academic catalogue endpoints use protected APIs backed by synthetic data; seed student/grade rows with `python -m app.student_records_demo --confirm-demo-data` from `backend/`. The academic catalogue is read-only presentation data. Renovation's dashboard, project and contractor management, assignments, progress updates, and document operations use the protected backend APIs. Select `sys_admin` in Settings to access the Renovation screens; document preview and download use authenticated requests. The API mode and role selector in Settings remain available for debugging.
 
 Production hosting note: the app is a single-page app using client-side routing — configure the web server to fall back to `index.html` for unknown paths.
 
@@ -68,26 +70,28 @@ The exact endpoints, query params and payloads are listed at the top of:
 Types for every payload/response live in `src/modules/*/types.ts`.
 
 ### Backend dependencies / open points
-- **Auth:** the app uses a demo role switcher (Settings or user menu). Replace `src/auth/AuthContext.tsx` with the real identity provider and attach the token in `src/services/http.ts`.
+- **Auth:** mock mode keeps the demo role switcher. Real API mode uses the development-token endpoint for local testing; production identity and token issuance must replace that endpoint.
 - **Admissions:** document files must be served as URLs (`url`) readable by the browser; certificate PDF is generated client-side in the mock — the real backend should expose a certificate download endpoint.
 - **Records:** the backend must return computed results (`rules`, averages, validation, credits). LMD rule details are not hard-coded in the UI.
-- **Renovation:** `allowedStatuses` per project, multipart upload `POST /renovation/projects/:id/documents` (`file`, `category`), document `url` for preview/download.
+- **Renovation:** `allowedStatuses` per project, multipart upload `POST /renovation/projects/:id/documents` (`file`, `category`), and authenticated project-scoped document download routes.
 - Dashboard widgets on `/` combine the three module dashboard endpoints (no extra endpoint required).
 - User names (e.g. "responsible user") are taken from the authenticated user by the backend.
 
 ## Demo data
-All names/IDs are synthetic. Mock state lives in memory and resets on page reload. Use Settings → *Rôle de démonstration* to check permission behaviour (e.g. `viewer` is read-only, `renovation` cannot open Admissions).
+All names/IDs are synthetic. Mock state lives in memory and resets on page reload. Use Settings → *Rôle de démonstration* to check permission behaviour (e.g. `registrar` can review admissions, while `sys_admin` has only Renovation access in this UI).
 
-## Roles used by the demo permission stub
+## Workbook-aligned demo roles
 | Role | Permissions |
 |---|---|
-| admin | everything |
+| student | No access to these staff-facing modules; student self-service is in `frontend/`. |
+| teacher | No access until assigned-class scoping is implemented. |
 | registrar | admissions view+decide, records view |
-| records | records view+manage, admissions view |
-| renovation | renovation view+manage |
-| viewer | read-only on all three modules |
+| dept_head | admissions view, records view+manage; Dean and Jury member fold into this role for the demo. |
+| sys_admin | renovation view+manage; no admissions or academic-record access by default. |
+| scanning_service | No interactive UI access; intended for scoped machine-token APIs. |
+| public_verifier | No interactive UI access; intended for public certificate verification only. |
 
-Users without a permission get the "Accès refusé" screen on the route, and the corresponding action buttons are hidden.
+The existing Renovation UI is not the workbook's Timetabling module. Its demo access is therefore limited to `sys_admin` until its roles and scopes are confirmed. These client-side permissions are for the mock UI only; backend authorization and department/faculty/class/session scope checks remain required.
 
 ## Verification performed (Playwright + tsc, against the mock server)
 - `tsc --noEmit` and `npm run build`: clean.
@@ -96,7 +100,7 @@ Users without a permission get the "Accès refusé" screen on the route, and the
 - Admissions: reject (comment mandatory), request correction, start review + accept, registrations and decisions lists.
 - Records: domain create (validation), search, edit, delete; deletion of a domain that still has fields is refused by the backend rule; student file opens.
 - Renovation: project create with validation, status change with confirmation, mandatory comment for pause/cancel, progress update, document upload, contractor form validation.
-- Roles: access matrix above checked for all five roles; read-only role has no create/edit/delete buttons in Records.
+- Roles: role aliases and workbook-aligned demo permissions are defined in `src/auth/AuthContext.tsx`; scoped backend enforcement remains unimplemented.
 
 ## Known limitations
 - Mock data is in memory and resets on reload; documents uploaded in mock mode live only in the browser session.

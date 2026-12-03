@@ -5,6 +5,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
 from app.core.config import settings
+from app.core.roles import normalize_role
 
 _hasher = PasswordHasher()
 
@@ -27,7 +28,7 @@ def create_access_token(user_id: int, role: str) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
-        "role": role,
+        "role": normalize_role(role),
         "iat": now,
         "exp": now + timedelta(minutes=ACCESS_TOKEN_MINUTES),
     }

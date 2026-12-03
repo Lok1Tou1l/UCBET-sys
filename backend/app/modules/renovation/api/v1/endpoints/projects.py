@@ -41,6 +41,9 @@ def list_projects(
     overdue: Annotated[bool | None, Query()] = None,
     deadline_from: Annotated[date | None, Query()] = None,
     deadline_to: Annotated[date | None, Query()] = None,
+    start_from: Annotated[date | None, Query()] = None,
+    start_to: Annotated[date | None, Query()] = None,
+    location: Annotated[str | None, Query(max_length=200)] = None,
     sort: Annotated[
         str | None,
         Query(
@@ -58,6 +61,9 @@ def list_projects(
         overdue=overdue,
         deadline_from=deadline_from,
         deadline_to=deadline_to,
+        start_from=start_from,
+        start_to=start_to,
+        location=location,
     )
     items, total = service.list_projects(session, filters, page, sort)
     return Page(items=items, total=total, page=page.page, page_size=page.page_size)

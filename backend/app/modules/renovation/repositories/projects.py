@@ -6,6 +6,7 @@ from sqlalchemy import Select, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from ..models import (
+    Contractor,
     ProgressUpdate,
     ProjectAssignment,
     ProjectDocument,
@@ -17,13 +18,26 @@ from ..models.enums import OPEN_STATUSES
 from ..utils.pagination import PageRequest, apply_sort, like_pattern, paginate
 from ..utils.time import today
 
+_contractor_name = (
+    select(Contractor.company_name)
+    .join(ProjectAssignment, ProjectAssignment.contractor_id == Contractor.id)
+    .where(
+        ProjectAssignment.project_id == RenovationProject.id,
+        ProjectAssignment.ended_at.is_(None),
+    )
+    .correlate(RenovationProject)
+    .scalar_subquery()
+)
+
 SORTABLE = {
     "id": RenovationProject.id,
     "title": RenovationProject.title,
     "reference_code": RenovationProject.reference_code,
     "building": RenovationProject.building,
+    "location": func.coalesce(RenovationProject.location, RenovationProject.building),
     "status": RenovationProject.status,
     "progress_percent": RenovationProject.progress_percent,
+    "contractor_name": _contractor_name,
     "planned_start_date": RenovationProject.planned_start_date,
     "planned_end_date": RenovationProject.planned_end_date,
     "created_at": RenovationProject.created_at,
@@ -41,6 +55,9 @@ class ProjectFilters:
     overdue: bool | None = None
     deadline_from: date | None = None
     deadline_to: date | None = None
+    start_from: date | None = None
+    start_to: date | None = None
+    location: str | None = None
 
 
 def get(session: Session, project_id: int) -> RenovationProject | None:
@@ -88,6 +105,11 @@ def _filtered(filters: ProjectFilters) -> Select[tuple[RenovationProject]]:
         stmt = stmt.where(RenovationProject.status.in_(filters.statuses))
     if filters.building:
         stmt = stmt.where(func.lower(RenovationProject.building) == filters.building.lower())
+    if filters.location:
+        stmt = stmt.where(
+            func.lower(func.coalesce(RenovationProject.location, RenovationProject.building))
+            == filters.location.lower()
+        )
     if filters.contractor_id is not None:
         stmt = stmt.where(_active_assignment_exists(filters.contractor_id))
     if filters.unassigned is True:
@@ -102,6 +124,10 @@ def _filtered(filters: ProjectFilters) -> Select[tuple[RenovationProject]]:
         stmt = stmt.where(RenovationProject.planned_end_date >= filters.deadline_from)
     if filters.deadline_to:
         stmt = stmt.where(RenovationProject.planned_end_date <= filters.deadline_to)
+    if filters.start_from:
+        stmt = stmt.where(RenovationProject.planned_start_date >= filters.start_from)
+    if filters.start_to:
+        stmt = stmt.where(RenovationProject.planned_start_date <= filters.start_to)
     return stmt
 
 

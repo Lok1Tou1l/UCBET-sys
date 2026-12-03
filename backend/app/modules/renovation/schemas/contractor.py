@@ -72,11 +72,12 @@ class ContractorRead(ORMModel):
     specialty: str | None
     status: ContractorStatus
     notes: str | None
+    project_count: int
+    active_project_count: int
     created_by: str
     created_at: datetime
     updated_at: datetime
 
 
 class ContractorDetail(ContractorRead):
-    active_project_count: int
     total_assignment_count: int

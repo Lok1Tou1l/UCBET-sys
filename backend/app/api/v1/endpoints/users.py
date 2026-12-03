@@ -16,12 +16,12 @@ MAX_BYTES = 2 * 1024 * 1024
 async def import_users(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    admin: User = Depends(require_roles("admin")),
+    actor: User = Depends(require_roles("registrar", "sys_admin")),
 ):
     content = await file.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "File too large")
     try:
-        return user_import_service.import_users(db, content, actor_id=admin.id)
+        return user_import_service.import_users(db, content, actor=actor)
     except user_import_service.ImportError_ as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e))

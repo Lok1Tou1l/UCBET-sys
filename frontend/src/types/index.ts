@@ -4,9 +4,10 @@ export type Lang = "fr" | "ar";
  * Canonical front-end role ids (lowercase, like the backend `users.role` column).
  * `normalizeRole` (lib/utils/roles.ts) maps backend aliases onto these ids.
  */
-export type Role = "student" | "teacher" | "registrar" | "dept_head" | "renovation_manager" | "sys_admin";
+export type Role = "student" | "teacher" | "registrar" | "dept_head" | "sys_admin" | "scanning_service" | "public_verifier";
 export type RoleOrUnknown = Role | "unknown";
-export const ROLES: Role[] = ["student", "teacher", "registrar", "dept_head", "renovation_manager", "sys_admin"];
+/** Interactive account roles; machine identities and public verification are not assignable here. */
+export const ROLES: Role[] = ["student", "teacher", "registrar", "dept_head", "sys_admin"];
 
 export interface Scope {
   type: "department" | "faculty";

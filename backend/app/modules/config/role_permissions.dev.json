@@ -1,0 +1,13 @@
+{
+  "roles": {
+    "student": [],
+    "teacher": [],
+    "registrar": [],
+    "dept_head": [],
+    "sys_admin": [
+      "*"
+    ],
+    "scanning_service": [],
+    "public_verifier": []
+  }
+}

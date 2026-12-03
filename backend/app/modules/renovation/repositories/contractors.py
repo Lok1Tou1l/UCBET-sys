@@ -8,12 +8,34 @@ from ..models import Contractor, ContractorStatus, ProjectAssignment, Renovation
 from ..models.enums import OPEN_STATUSES
 from ..utils.pagination import PageRequest, apply_sort, like_pattern, paginate
 
+_project_count = (
+    select(func.count(ProjectAssignment.id))
+    .where(ProjectAssignment.contractor_id == Contractor.id)
+    .correlate(Contractor)
+    .scalar_subquery()
+)
+_active_project_count = (
+    select(func.count(ProjectAssignment.id))
+    .join(RenovationProject, RenovationProject.id == ProjectAssignment.project_id)
+    .where(
+        ProjectAssignment.contractor_id == Contractor.id,
+        ProjectAssignment.ended_at.is_(None),
+        RenovationProject.status.in_(OPEN_STATUSES),
+    )
+    .correlate(Contractor)
+    .scalar_subquery()
+)
+
 SORTABLE = {
     "id": Contractor.id,
     "company_name": Contractor.company_name,
+    "contact_name": Contractor.contact_name,
+    "specialty": Contractor.specialty,
     "city": Contractor.city,
     "status": Contractor.status,
     "created_at": Contractor.created_at,
+    "project_count": _project_count,
+    "active_project_count": _active_project_count,
 }
 
 

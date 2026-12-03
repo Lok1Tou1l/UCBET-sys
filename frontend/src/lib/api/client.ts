@@ -1,7 +1,7 @@
 // Single fetch wrapper used by every feature api module.
 // Contract with the backend (feature/backend-foundation): base URL = NEXT_PUBLIC_API_URL (…/api/v1),
 // Bearer JWT, FastAPI errors as { detail } (string or validation list); the team's { message, errors } is also read.
-const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
 
 // Same storage keys as progres-modules (src/services/http.ts, src/i18n/index.tsx)
 export const TOKEN_KEY = "progres_token";
