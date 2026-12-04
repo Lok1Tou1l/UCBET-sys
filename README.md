@@ -63,7 +63,9 @@ queue/detail, registrar decisions, registrations, and sample certificates. Its s
 in-memory and resets when the API restarts; it is not a production admissions database.
 Student Records also has a read-only synthetic academic catalogue for hierarchy, programs,
 semesters, teaching units, and subjects. Those fixtures are presentation data, not official
-university records.
+university records. The student self-service pre-registration form reads and saves synthetic
+programs and draft applications in the local database; apply Alembic migrations and rerun
+`python -m app.seed_demo_data --confirm-demo-data` to create the demo application records.
 
 ## Roles
 

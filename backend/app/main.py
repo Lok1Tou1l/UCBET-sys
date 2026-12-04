@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.endpoints import (
     admissions_demo,
+    admissions_student,
     auth,
     grades,
     records_catalog_demo,
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(admissions_demo.router, prefix=API_PREFIX)
+    app.include_router(admissions_student.router, prefix=API_PREFIX)
     app.include_router(grades.router, prefix=API_PREFIX)
     app.include_router(student_records.router, prefix=API_PREFIX)
     app.include_router(records_catalog_demo.router, prefix=API_PREFIX)

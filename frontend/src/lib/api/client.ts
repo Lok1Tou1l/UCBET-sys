@@ -55,15 +55,26 @@ interface RequestOptions {
 }
 
 interface ErrorBody {
+  error?: { message?: string; details?: unknown };
   message?: string;
   detail?: string | { msg?: string; loc?: (string | number)[] }[];
   errors?: Record<string, string>;
 }
 
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((item) => typeof item === "string")
+  );
+}
+
 function parseError(data: ErrorBody | undefined, fallback: string): { message: string; details?: Record<string, string> } {
   if (!data) return { message: fallback };
   let details = data.errors;
-  let message = data.message ?? fallback;
+  if (isStringRecord(data.error?.details)) details = data.error.details;
+  let message = data.error?.message ?? data.message ?? fallback;
   if (typeof data.detail === "string") message = data.detail;
   else if (Array.isArray(data.detail) && data.detail.length) {
     // FastAPI/Pydantic validation errors: [{ loc: ["body","login_id"], msg: "..." }]

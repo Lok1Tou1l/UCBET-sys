@@ -34,6 +34,8 @@ def test_demo_seed_populates_database_modules_idempotently():
             created = seed_all_demo_data(core_db, renovation_db)
         assert created == {
             "users": 6,
+            "admission_programs": 4,
+            "student_applications": 2,
             "students": 4,
             "renovation_contractors": 3,
             "renovation_projects": 5,
@@ -45,6 +47,8 @@ def test_demo_seed_populates_database_modules_idempotently():
             repeated = seed_all_demo_data(core_db, renovation_db)
             assert repeated == {
                 "users": 0,
+                "admission_programs": 0,
+                "student_applications": 0,
                 "students": 0,
                 "renovation_contractors": 0,
                 "renovation_projects": 0,

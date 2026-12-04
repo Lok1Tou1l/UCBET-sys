@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
+from app.admissions_student_demo import seed_demo_admissions
 from app.core.config import settings as core_settings
 from app.db.db import SessionLocal
 from app.modules.renovation.core.config import get_settings as get_renovation_settings
@@ -292,10 +293,12 @@ def seed_demo_renovation(db: Session) -> dict[str, int]:
 
 def seed_all_demo_data(core_db: Session, renovation_db: Session) -> dict[str, int]:
     users_created = seed_users(core_db)
+    admissions_counts = seed_demo_admissions(core_db)
     students_created = seed_demo_student_records(core_db)
     renovation_counts = seed_demo_renovation(renovation_db)
     return {
         "users": users_created,
+        **admissions_counts,
         "students": students_created,
         "renovation_contractors": renovation_counts["contractors"],
         "renovation_projects": renovation_counts["projects"],
