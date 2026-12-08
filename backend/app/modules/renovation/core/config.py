@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "PROGRES 2.0 — Renovation & Contractor Management (Module 4)"
+    app_name: str = "UCBET 4.0 — Renovation & Contractor Management (Module 4)"
     environment: Literal["development", "test", "production"] = "development"
     api_prefix: str = "/api/v1/renovation"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])

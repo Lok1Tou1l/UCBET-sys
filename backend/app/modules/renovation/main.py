@@ -16,7 +16,7 @@ from .services.storage import FileStorage
 logger = logging.getLogger(__name__)
 
 API_DESCRIPTION = """
-Renovation & Contractor Management for PROGRES 2.0.
+Renovation & Contractor Management for UCBET 4.0.
 
 Tracks contractors, renovation projects, contractor assignments, status changes, progress
 history and project documents, with dashboard aggregates. Every endpoint except `/health`

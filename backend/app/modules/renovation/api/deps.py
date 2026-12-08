@@ -19,7 +19,7 @@ from ..services.storage import FileStorage
 from ..utils.pagination import PageRequest
 
 bearer_scheme = HTTPBearer(
-    auto_error=False, description="JWT issued by PROGRES 2.0 identity (or the dev token endpoint)"
+    auto_error=False, description="JWT issued by UCBET 4.0 identity (or the dev token endpoint)"
 )
 
 

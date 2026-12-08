@@ -1,4 +1,4 @@
-# PROGRES 2.0 — Frontend (IAM + Student admissions)
+# UCBET 4.0 — Frontend (IAM + Student admissions)
 
 Next.js 14 (App Router) · TypeScript · Tailwind CSS · AR (RTL) / FR (LTR). No mock data: every screen calls the backend.
 Drop-in for the `frontend/` folder of the UCBET-sys repository (same `src/` layout as the backend-foundation skeleton).

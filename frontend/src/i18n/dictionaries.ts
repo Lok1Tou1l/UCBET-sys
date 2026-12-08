@@ -3,7 +3,19 @@ export type Lang = "fr" | "ar";
 // Keys follow the team convention (namespace.key, same names as progres-modules where they overlap:
 // nav.*, topbar.*, action.*, common.*, state.*, validation.*, upload.*, adm.status.*, adm.docStatus.*, role.*).
 const ar = {
-  "app.name": "PROGRES 2.0",
+  "app.name": "UCBET 4.0",
+  "chat.open": "افتح المساعد",
+  "chat.close": "إغلاق المساعد",
+  "chat.title": "مساعد UCBET",
+  "chat.subtitle": "إجابات حول صفحات الموقع وبنية قاعدة البيانات",
+  "chat.greeting": "مرحبًا! يمكنني مساعدتك في فهم وحدات الموقع ومخطط قاعدة البيانات.",
+  "chat.placeholder": "اكتب سؤالك...",
+  "chat.send": "إرسال",
+  "chat.thinking": "جارٍ إعداد الإجابة...",
+  "chat.downloadContext": "تنزيل JSON الخاص ببنية الموقع",
+  "chat.disclaimer": "تُرسل الأسئلة ومخطط الموقع فقط إلى Gemini؛ لا تُرسل سجلات قاعدة البيانات.",
+  "chat.requestError": "تعذر الحصول على إجابة من المساعد.",
+  "chat.downloadError": "تعذر تنزيل ملف بنية الموقع.",
   "common.loading": "جارٍ التحميل...",
   "action.retry": "إعادة المحاولة",
   "action.save": "حفظ",
@@ -185,7 +197,19 @@ const ar = {
 } as const;
 
 const fr: Record<keyof typeof ar, string> = {
-  "app.name": "PROGRES 2.0",
+  "app.name": "UCBET 4.0",
+  "chat.open": "Ouvrir l'assistant",
+  "chat.close": "Fermer l'assistant",
+  "chat.title": "Assistant UCBET",
+  "chat.subtitle": "Questions sur les pages et les bases de données",
+  "chat.greeting": "Bonjour ! Je peux vous aider à comprendre les modules du site et le schéma de la base de données.",
+  "chat.placeholder": "Posez votre question...",
+  "chat.send": "Envoyer",
+  "chat.thinking": "Préparation de la réponse...",
+  "chat.downloadContext": "Télécharger le JSON de structure du site",
+  "chat.disclaimer": "Seuls vos messages et le schéma du site sont envoyés à Gemini ; aucune ligne de base de données.",
+  "chat.requestError": "Impossible d'obtenir une réponse de l'assistant.",
+  "chat.downloadError": "Impossible de télécharger le fichier de structure du site.",
   "common.loading": "Chargement...",
   "action.retry": "Réessayer",
   "action.save": "Enregistrer",

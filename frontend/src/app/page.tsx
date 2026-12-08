@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,6 +9,7 @@ import {
   Server,
   ShieldCheck,
 } from "lucide-react";
+import logo from "../../assets/Horizontal/UCBET4.0_Hor.png";
 
 const modulesUrl =
   process.env.NEXT_PUBLIC_PROGRES_MODULES_URL ?? "http://127.0.0.1:5173";
@@ -62,11 +64,8 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
         <header className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-900 text-white">
-              <BookOpen className="h-6 w-6" aria-hidden="true" />
-            </div>
             <div>
-              <p className="font-extrabold tracking-tight">PROGRES 2.0</p>
+              <Image src={logo} alt="UCBET 4.0" priority className="h-auto w-[190px]" />
               <p className="text-xs text-slate-500">University operations portal</p>
             </div>
           </div>
@@ -87,7 +86,7 @@ export default function Home() {
             Welcome
           </p>
           <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">
-            One starting point for the PROGRES platform.
+            One starting point for the UCBET 4.0 platform.
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
             Choose the academic portal or the staff modules demo. The coverage
@@ -178,7 +177,7 @@ export default function Home() {
         </section>
 
         <footer className="mt-10 flex flex-col gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>PROGRES 2.0 · Development overview</span>
+          <span>UCBET 4.0 · Development overview</span>
           <span>Staff demo defaults to mock data for unfinished APIs.</span>
         </footer>
       </div>

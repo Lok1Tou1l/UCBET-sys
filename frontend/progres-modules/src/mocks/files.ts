@@ -10,7 +10,7 @@ export function makePdfBlob(title: string, lines: string[] = []): Blob {
   lines.forEach((l, i) => {
     content += `BT /F1 12 Tf 60 ${735 - i * 22} Td (${esc(l)}) Tj ET\n`;
   });
-  content += `BT /F1 9 Tf 60 40 Td (Document de demonstration - PROGRES 2.0 - donnees synthetiques) Tj ET\n`;
+  content += `BT /F1 9 Tf 60 40 Td (Document de demonstration - UCBET 4.0 - donnees synthetiques) Tj ET\n`;
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

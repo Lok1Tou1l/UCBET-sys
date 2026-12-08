@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/auth/AuthContext';
 import { footerItems, homeItem, navSections, type NavItem } from './navigation';
+import logoWhite from '../../../assets/Horizontal/UCBET4.0_Hor_White.png';
 
 function Item({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const { t } = useI18n();
@@ -42,14 +42,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { can } = useAuth();
   return (
     <div className="flex h-full flex-col bg-[#13264f] text-white">
-      <div className="flex items-center gap-3 border-b border-white/10 px-6 py-5">
-        <span className="flex h-11 w-11 items-center justify-center">
-          <GraduationCap className="h-7 w-7" />
-        </span>
-        <div className="leading-tight">
-          <p className="text-lg font-extrabold tracking-tight">{t('app.name')}</p>
-          <p className="text-xs text-navy-200">{t('app.tagline')}</p>
-        </div>
+      <div className="flex items-center justify-center border-b border-white/10 px-6 py-5">
+        <img src={logoWhite} alt={t('app.name')} className="h-auto w-full max-w-[220px]" />
       </div>
 
       <nav className="flex-1 space-y-4 overflow-y-auto py-3 pe-2" aria-label="main">

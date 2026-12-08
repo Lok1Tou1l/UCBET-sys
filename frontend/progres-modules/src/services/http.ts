@@ -40,9 +40,21 @@ export class ApiError extends Error {
 
 http.interceptors.response.use(
   (r) => r,
-  (error: AxiosError<{ message?: string; errors?: Record<string, string> }>) => {
+  (
+    error: AxiosError<{
+      detail?: string;
+      error?: { message?: string };
+      message?: string;
+      errors?: Record<string, string>;
+    }>,
+  ) => {
     const status = error.response?.status ?? 0;
-    const message = error.response?.data?.message || error.message || 'Network error';
+    const message =
+      error.response?.data?.error?.message ||
+      error.response?.data?.detail ||
+      error.response?.data?.message ||
+      error.message ||
+      'Network error';
     return Promise.reject(new ApiError(message, status, error.response?.data?.errors));
   },
 );

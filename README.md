@@ -1,4 +1,4 @@
-# SaaS Boilerplate
+# UCBET 4.0
 
 Next.js frontend + FastAPI backend.
 
@@ -19,7 +19,7 @@ Set-Location frontend
 npm install
 npm run dev
 
-# PROGRES modules frontend (new terminal; mock mode stays enabled by default)
+# UCBET 4.0 staff modules frontend (new terminal; mock mode stays enabled by default)
 Set-Location frontend\progres-modules
 npm install
 npm run dev
@@ -30,6 +30,13 @@ The main FastAPI app serves both the core API and Renovation endpoints under
 (`:5173`) development origins. Copy `.env.example` to `backend/.env` for local settings.
 The Renovation schema is created automatically only in development/test; production
 deployments still require managed schema migrations.
+
+The chatbot is available in both authenticated frontend shells. Set `GEMINI_API_KEY`
+in `backend/.env` and restart FastAPI to enable Gemini; until configured, chat requests
+return a clear setup error. The `GEMINI_MODEL` setting defaults to `gemini-2.5-flash`.
+The assistant sends the user's messages and a generated route/schema inventory to Gemini,
+never database records or connection strings. Use the download button in the chat panel to
+export the inventory as `ucbet-website-structure.json`.
 
 The Next.js app uses the real API by default. The Vite app keeps its in-browser mock
 adapter as the default debugging mode; its Settings page reports the API mode and

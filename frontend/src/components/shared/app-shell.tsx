@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useI18n } from "@/providers/i18n-provider";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
+import { ChatAssistant } from "./chat-assistant";
 
 // Layout metrics (270px sidebar, 76px topbar, #f0f4fd page) match progres-modules/src/layout/AppLayout.tsx.
 export function AppShell({ children }: { children: ReactNode }) {
@@ -37,6 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar onMenu={() => (window.matchMedia("(min-width: 1024px)").matches ? setCollapsed((c) => !c) : setMobileOpen(true))} />
         <main className="mx-auto max-w-[1500px] px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
+      <ChatAssistant />
     </div>
   );
 }

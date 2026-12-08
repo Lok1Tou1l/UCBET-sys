@@ -1,8 +1,8 @@
-# PROGRES 2.0 — Project Overview
+# UCBET 4.0 — Project Overview
 
 **Presentation brief · Local proof of concept · 2 December 2026**
 
-PROGRES 2.0 is a modular university-operations platform demo. It brings admissions, student records, and renovation management into one staff experience, with a portal and backend APIs available through a single local URL.
+UCBET 4.0 is a modular university-operations platform demo. It brings admissions, student records, and renovation management into one staff experience, with a portal and backend APIs available through a single local URL.
 
 > **Demo-data notice:** Screenshots and sample records are synthetic. They are not official university records or real applicant data.
 

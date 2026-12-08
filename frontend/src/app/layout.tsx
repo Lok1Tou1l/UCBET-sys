@@ -13,7 +13,7 @@ import "./globals.css";
 import { AppProviders } from "@/providers/app-providers";
 
 export const metadata: Metadata = {
-  title: "PROGRES 2.0",
+  title: "UCBET 4.0",
   description: "Plateforme universitaire numérique — المنصة الرقمية الجامعية",
 };
 

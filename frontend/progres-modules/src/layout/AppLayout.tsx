@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n';
 import { PageSkeleton } from '@/components/ui';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { ChatAssistant } from '@/components/ChatAssistant';
 
 export function AppLayout() {
   const { t } = useI18n();
@@ -41,6 +42,7 @@ export function AppLayout() {
           </Suspense>
         </main>
       </div>
+      <ChatAssistant />
     </div>
   );
 }

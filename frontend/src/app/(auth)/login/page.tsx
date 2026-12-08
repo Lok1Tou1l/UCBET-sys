@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage, fieldErrors } from "@/lib/utils/errors";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
+import logo from "../../../../assets/Horizontal/UCBET4.0_Hor.png";
+import logoWhite from "../../../../assets/Horizontal/UCBET4.0_Hor_White.png";
 
 export default function LoginPage() {
   const { t, lang, setLang } = useI18n();
@@ -52,9 +54,8 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(420px,520px)]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <GraduationCap className="h-9 w-9" />
-          <span className="text-2xl font-extrabold tracking-tight">{t("app.name")}</span>
+        <div>
+          <Image src={logoWhite} alt={t("app.name")} priority className="h-auto w-full max-w-[320px]" />
         </div>
         <div className="max-w-md">
           <h2 className="mb-3 text-3xl font-extrabold leading-tight">{t("app.tagline")}</h2>
@@ -70,10 +71,7 @@ export default function LoginPage() {
       <main className="flex flex-col justify-center bg-white px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-8 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xl font-extrabold text-navy-900 lg:invisible">
-              <GraduationCap className="h-6 w-6 text-brand-600" />
-              {t("app.name")}
-            </span>
+            <Image src={logo} alt={t("app.name")} priority className="h-auto w-[180px] lg:hidden" />
             <button
               onClick={() => setLang(lang === "ar" ? "fr" : "ar")}
               className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200/70"

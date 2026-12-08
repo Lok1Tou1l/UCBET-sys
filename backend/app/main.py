@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.endpoints import (
     admissions_demo,
     admissions_student,
+    assistant,
     auth,
     grades,
     records_catalog_demo,
@@ -66,7 +67,7 @@ def create_app() -> FastAPI:
         yield
         renovation_database.dispose()
 
-    app = FastAPI(title="SaaS Boilerplate API", lifespan=lifespan)
+    app = FastAPI(title="UCBET 4.0 API", lifespan=lifespan)
     app.state.settings = renovation_settings
     app.state.database = renovation_database
     app.state.storage = storage
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(auth.router, prefix=API_PREFIX)
+    app.include_router(assistant.router, prefix=API_PREFIX)
     app.include_router(admissions_demo.router, prefix=API_PREFIX)
     app.include_router(admissions_student.router, prefix=API_PREFIX)
     app.include_router(grades.router, prefix=API_PREFIX)

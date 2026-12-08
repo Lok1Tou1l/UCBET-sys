@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/  (this file lives at backend/app/core/config.py)
@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"{SQLITE_PREFIX}{BASE_DIR / 'app.db'}"
     SECRET_KEY: str = "change-me"
     UPLOAD_DIR: str = str(BASE_DIR / "storage" / "uploads")
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
 
     @field_validator("DATABASE_URL")
     @classmethod
@@ -35,6 +37,11 @@ class Settings(BaseSettings):
     def make_upload_dir_absolute(cls, v: str) -> str:
         p = Path(v)
         return str(p if p.is_absolute() else (BASE_DIR / p).resolve())
+
+    @field_validator("GEMINI_API_KEY", mode="before")
+    @classmethod
+    def blank_gemini_key_as_unset(cls, v: str | None) -> str | None:
+        return v.strip() or None if isinstance(v, str) else v
 
 
 settings = Settings()

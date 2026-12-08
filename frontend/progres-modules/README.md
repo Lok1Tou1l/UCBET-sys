@@ -1,6 +1,6 @@
-# PROGRES 2.0 — Frontend (Ikram's modules)
+# UCBET 4.0 — Frontend (Ikram's modules)
 
-Standalone React frontend for the PROGRES 2.0 university platform. It covers **only** the modules owned by Ikram:
+Standalone React frontend for the UCBET 4.0 university platform. It covers **only** the modules owned by Ikram:
 
 | Module | Routes |
 |---|---|
